@@ -1,0 +1,207 @@
+﻿@model List<InventorySystem.Models.Product>
+@{ ViewData["Title"] = "Inventory Dashboard"; }
+
+<!-- Bootstrap Icons & Google Fonts -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        background: #f0f2f5;
+        font-family: 'Inter', sans-serif;
+        color: #1a1f36;
+    }
+    .main-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        background: #ffffff;
+    }
+    .gradient-header {
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        padding: 30px;
+    }
+    .stats-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        border: 1px solid #e5e7eb;
+        transition: transform 0.2s;
+    }
+    .stats-card:hover {
+        transform: translateY(-5px);
+    }
+    .btn-add {
+        background: #6366f1;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .btn-add:hover {
+        background: #4f46e5;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+    .table thead th {
+        background: #f9fafb;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        border-top: none;
+    }
+    .product-row:hover {
+        background-color: #f8fafc !important;
+    }
+    .badge-stock {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+    .action-btn {
+        width: 35px;
+        height: 35px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        transition: 0.2s;
+    }
+</style>
+
+<div class="container py-5">
+    <!-- Top Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="text-muted small fw-bold text-uppercase">Total Products</div>
+                <div class="h3 fw-bold mb-0">@(Model?.Count ?? 0)</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card">
+                <div class="text-muted small fw-bold text-uppercase">Inventory Value</div>
+                <div class="h3 fw-bold mb-0 text-primary">$@Model?.Sum(x => x.Price * x.Quantity).ToString("N0")</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stats-card border-start border-4 border-warning">
+                <div class="text-muted small fw-bold text-uppercase">Low Stock Alert</div>
+                <div class="h3 fw-bold mb-0 text-warning">@Model?.Count(x => x.Quantity < 5)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card main-card">
+        <div class="gradient-header d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="fw-bold mb-0">Stock Manager</h3>
+                <p class="mb-0 opacity-75">Manage your warehouse items in real-time</p>
+            </div>
+            <button class="btn btn-light fw-bold" data-bs-toggle="collapse" data-bs-target="#addForm">
+                <i class="bi bi-plus-lg me-2"></i>New Product
+            </button>
+        </div>
+
+        <div class="card-body p-0">
+            <!-- Add Product Form (Collapsible) -->
+            <div class="collapse p-4 border-bottom bg-light" id="addForm">
+                <form asp-action="Create" method="post" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Item Name</label>
+                        <input name="Name" class="form-control" placeholder="Enter name..." required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Quantity</label>
+                        <input name="Quantity" type="number" class="form-control" placeholder="0" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Unit Price</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0">$</span>
+                            <input name="Price" type="number" step="0.01" class="form-control border-start-0" placeholder="0.00" required />
+                        </div>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-add text-white w-100">Save Item</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modern Table -->
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Product</th>
+                            <th>Status</th>
+                            <th>Unit Price</th>
+                            <th>Total Value</th>
+                            <th class="text-end pe-4">Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model) {
+                            <tr class="product-row">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light p-2 rounded-3 me-3 text-primary">
+                                            <i class="bi bi-box"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@item.Name</div>
+                                            <div class="text-muted small">ID: #@item.Id</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if(item.Quantity < 5) {
+                                        <span class="badge-stock bg-danger-subtle text-danger">Low Stock: @item.Quantity</span>
+                                    } else {
+                                        <span class="badge-stock bg-success-subtle text-success">In Stock: @item.Quantity</span>
+                                    }
+                                </td>
+                                <td class="fw-semibold text-muted">$@item.Price.ToString("N2")</td>
+                                <td class="fw-bold text-dark">$@((item.Quantity * item.Price).ToString("N2"))</td>
+                                <td class="text-end pe-4">
+                                    <button onclick="editProduct('@item.Id', '@item.Name', '@item.Quantity', '@item.Price')" 
+                                            class="action-btn border-0 bg-primary-subtle text-primary me-2">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" 
+                                       class="action-btn border-0 bg-danger-subtle text-danger"
+                                       onclick="return confirm('Waqai delete karna chahte hain?')">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts for Edit (Same as before) -->
+<form id="editForm" asp-action="Edit" method="post" style="display:none;">
+    <input type="hidden" name="Id" id="editId" />
+    <input type="hidden" name="Name" id="editName" />
+    <input type="hidden" name="Quantity" id="editQuantity" />
+    <input type="hidden" name="Price" id="editPrice" />
+</form>
+
+<script>
+    function editProduct(id, name, qty, price) {
+        let newQty = prompt("Enter New Quantity for " + name + ":", qty);
+        if (newQty != null) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editName').value = name;
+            document.getElementById('editQuantity').value = newQty;
+            document.getElementById('editPrice').value = price;
+            document.getElementById('editForm').submit();
+        }
+    }
+</script>
